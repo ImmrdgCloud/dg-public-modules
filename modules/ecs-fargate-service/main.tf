@@ -120,18 +120,14 @@ module "service" {
       cloudwatch_log_group_tags              = var.tags
     }
   }
-  assign_public_ip                   = true
-  subnet_ids                         = var.public_subnet_ids
-  security_group_ids                 = [module.task_security_group.security_group_id]
-  create_security_group              = false
-  create_task_exec_iam_role          = true
-  task_exec_iam_role_name            = "${local.name}-execution"
-  task_exec_iam_role_use_name_prefix = false
-  task_exec_ssm_param_arns           = var.ssm_parameter_arns
-  create_tasks_iam_role              = true
-  tasks_iam_role_name                = "${local.name}-task"
-  tasks_iam_role_use_name_prefix     = false
-  tasks_iam_role_policies            = { for arn in var.task_managed_policy_arns : arn => arn }
+  assign_public_ip          = true
+  subnet_ids                = var.public_subnet_ids
+  security_group_ids        = [module.task_security_group.security_group_id]
+  create_security_group     = false
+  create_task_exec_iam_role = false
+  task_exec_iam_role_arn    = var.task_execution_role_arn
+  create_tasks_iam_role     = false
+  tasks_iam_role_arn        = var.task_role_arn
   load_balancer = var.load_balancer == null ? {} : {
     service = {
       target_group_arn = module.alb.target_groups["service"].arn

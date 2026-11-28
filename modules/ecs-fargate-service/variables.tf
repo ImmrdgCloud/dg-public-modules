@@ -42,7 +42,14 @@ variable "container_definition" {
 }
 variable "log_group_name" { type = string }
 variable "log_retention_days" { type = number }
-variable "execution_ssm_policy_name" { type = string }
+variable "task_execution_role_arn" {
+  description = "ARN of the pre-created ECS task execution IAM role."
+  type        = string
+}
+variable "task_role_arn" {
+  description = "ARN of the pre-created ECS task IAM role."
+  type        = string
+}
 variable "task_security_group_description" { type = string }
 variable "task_security_group_prefix" { type = string }
 variable "task_egress_description" {
@@ -50,14 +57,6 @@ variable "task_egress_description" {
   default = null
 }
 variable "tags" { type = map(string) }
-variable "task_managed_policy_arns" {
-  type    = list(string)
-  default = []
-}
-variable "ssm_parameter_arns" {
-  type    = list(string)
-  default = []
-}
 variable "load_balancer" {
   type = object({
     name                       = string

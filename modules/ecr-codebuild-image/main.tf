@@ -75,7 +75,7 @@ resource "aws_codebuild_project" "this" {
   description   = "Build and push ${var.resource_name} Docker image to ECR (NO_SOURCE — Dockerfile is inline)"
   build_timeout = var.build_timeout_minutes
   # IAM role is managed outside this module; pass the ARN via service_role_arn.
-  service_role  = var.service_role_arn
+  service_role = var.service_role_arn
 
   artifacts {
     type = "NO_ARTIFACTS"
