@@ -23,13 +23,18 @@ resource "github_repository" "this" {
   allow_squash_merge     = var.allow_squash_merge
   allow_rebase_merge     = var.allow_rebase_merge
   allow_auto_merge       = var.allow_auto_merge
-  vulnerability_alerts   = var.vulnerability_alerts
 
   auto_init = var.auto_init
 
   lifecycle {
     prevent_destroy = true # a destroy would delete the repository and its history
   }
+}
+
+# Replaces the deprecated github_repository.vulnerability_alerts argument.
+resource "github_repository_vulnerability_alerts" "this" {
+  repository = github_repository.this.name
+  enabled    = var.vulnerability_alerts
 }
 
 resource "github_actions_repository_access_level" "this" {
