@@ -17,3 +17,4 @@ Available modules:
 - `ecs-fargate-service`: Fargate service with optional public ALB, logs, IAM, SSM secrets, and security groups
 - `api-gateway`: HTTP API, one configurable integration, route, and stage
 - `github-oidc-ecr-role`: GitHub Actions OIDC role for publishing to a caller-selected ECR repository
+- `github-repository`: GitHub repository with settings, optional Actions access level and branch protection (uses the `integrations/github` provider; `name` is used as-is, without prefixes)
