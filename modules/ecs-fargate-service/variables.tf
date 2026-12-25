@@ -92,3 +92,9 @@ variable "task_ingress" {
   }))
   default = []
 }
+
+variable "enable_execute_command" {
+  description = "Enable ECS Exec (SSM) on the tasks, e.g. for port forwarding. The task role needs ssmmessages permissions."
+  type        = bool
+  default     = false
+}

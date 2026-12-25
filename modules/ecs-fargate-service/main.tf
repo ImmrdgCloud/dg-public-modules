@@ -130,6 +130,7 @@ module "service" {
     }
   }
   assign_public_ip          = true
+  enable_execute_command    = var.enable_execute_command
   subnet_ids                = var.public_subnet_ids
   security_group_ids        = [module.task_security_group.security_group_id]
   create_security_group     = false
