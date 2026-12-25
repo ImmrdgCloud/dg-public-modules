@@ -14,7 +14,8 @@ name input. It composes resource names as
 Available modules:
 
 - `vpc`: VPC, subnet tiers, route tables, and an S3 gateway endpoint
-- `ecs-fargate-service`: Fargate service with optional public ALB, logs, IAM, SSM secrets, and security groups
+- `ecs-fargate-service`: Fargate service with optional public ALB or Cloud Map service discovery, logs, SSM secrets, and security groups (IAM roles are passed in)
+- `service-discovery-namespace`: Cloud Map private DNS namespace (private Route53 zone) for a VPC
 - `api-gateway`: HTTP API, one configurable integration, route, and stage
 - `github-oidc-ecr-role`: GitHub Actions OIDC role for publishing to a caller-selected ECR repository
 - `github-oidc-role`: generic GitHub Actions OIDC role (caller-supplied provider, subjects, policies and permissions boundary)

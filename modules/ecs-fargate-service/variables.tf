@@ -69,3 +69,26 @@ variable "load_balancer" {
   })
   default = null
 }
+
+variable "service_discovery" {
+  description = <<-EOT
+    Register the service in a Cloud Map private DNS namespace as
+    `<name>.<namespace>` (A records with the task IPs). null disables it.
+  EOT
+  type = object({
+    namespace_id = string
+    name         = string
+    dns_ttl      = optional(number, 10)
+  })
+  default = null
+}
+
+variable "task_ingress" {
+  description = "Extra ingress rules on the task security group (port from a source security group)."
+  type = list(object({
+    port                     = number
+    source_security_group_id = string
+    description              = string
+  }))
+  default = []
+}

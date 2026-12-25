@@ -10,13 +10,22 @@ module "task_security_group" {
   description  = var.task_security_group_description
   vpc_id       = var.vpc_id
   egress_rules = ["all-all"]
-  ingress_with_source_security_group_id = var.load_balancer == null ? [] : [{
-    from_port                = var.load_balancer.container_port
-    to_port                  = var.load_balancer.container_port
-    protocol                 = "tcp"
-    source_security_group_id = module.alb_security_group.security_group_id
-    description              = var.load_balancer.task_ingress_description
-  }]
+  ingress_with_source_security_group_id = concat(
+    var.load_balancer == null ? [] : [{
+      from_port                = var.load_balancer.container_port
+      to_port                  = var.load_balancer.container_port
+      protocol                 = "tcp"
+      source_security_group_id = module.alb_security_group.security_group_id
+      description              = var.load_balancer.task_ingress_description
+    }],
+    [for rule in var.task_ingress : {
+      from_port                = rule.port
+      to_port                  = rule.port
+      protocol                 = "tcp"
+      source_security_group_id = rule.source_security_group_id
+      description              = rule.description
+    }],
+  )
   tags = var.tags
 }
 
@@ -128,6 +137,9 @@ module "service" {
   task_exec_iam_role_arn    = var.task_execution_role_arn
   create_tasks_iam_role     = false
   tasks_iam_role_arn        = var.task_role_arn
+  service_registries = var.service_discovery == null ? {} : {
+    registry_arn = aws_service_discovery_service.this[0].arn
+  }
   load_balancer = var.load_balancer == null ? {} : {
     service = {
       target_group_arn = module.alb.target_groups["service"].arn
@@ -135,5 +147,28 @@ module "service" {
       container_port   = var.load_balancer.container_port
     }
   }
+  tags = var.tags
+}
+
+# ── Service discovery ─────────────────────────────────────────────────────────
+
+resource "aws_service_discovery_service" "this" {
+  count = var.service_discovery == null ? 0 : 1
+
+  name = var.service_discovery.name
+
+  dns_config {
+    namespace_id   = var.service_discovery.namespace_id
+    routing_policy = "MULTIVALUE"
+
+    dns_records {
+      type = "A"
+      ttl  = var.service_discovery.dns_ttl
+    }
+  }
+
+  # ECS reports task health; Cloud Map drops unhealthy/stopped task IPs.
+  health_check_custom_config {}
+
   tags = var.tags
 }
