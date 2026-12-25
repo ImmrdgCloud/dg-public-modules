@@ -64,3 +64,30 @@ resource "github_branch_protection" "default" {
     }
   }
 }
+
+resource "github_repository_environment" "this" {
+  for_each = var.environments
+
+  repository  = github_repository.this.name
+  environment = each.key
+
+  dynamic "deployment_branch_policy" {
+    for_each = length(each.value.branches) > 0 ? [1] : []
+    content {
+      protected_branches     = false
+      custom_branch_policies = true
+    }
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "this" {
+  for_each = merge([
+    for env, cfg in var.environments : {
+      for branch in cfg.branches : "${env}/${branch}" => { environment = env, branch = branch }
+    }
+  ]...)
+
+  repository     = github_repository.this.name
+  environment    = github_repository_environment.this[each.value.environment].environment
+  branch_pattern = each.value.branch
+}

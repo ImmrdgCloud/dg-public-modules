@@ -121,3 +121,15 @@ variable "branch_protection" {
   })
   default = null
 }
+
+variable "environments" {
+  description = <<-EOT
+    GitHub environments, keyed by name. `branches` restricts which branches can
+    deploy to the environment (empty = any branch). Required reviewers are not
+    included: they need a public repo or a paid plan.
+  EOT
+  type = map(object({
+    branches = optional(list(string), [])
+  }))
+  default = {}
+}
