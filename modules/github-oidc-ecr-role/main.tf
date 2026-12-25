@@ -58,7 +58,9 @@ module "github_actions_role" {
   subjects     = ["repo:${var.github_owner}/${var.github_repository}:ref:refs/heads/main"]
   provider_url = trimsuffix(trimprefix(local.oidc_provider_url, "https://"), "/")
   policies     = { ecr_publish = module.ecr_publish_policy.arn }
-  tags         = var.tags
+
+  permissions_boundary_arn = var.permissions_boundary_arn
+  tags                     = var.tags
 
   depends_on = [module.github_actions_provider]
 }

@@ -11,3 +11,9 @@ variable "create_oidc_provider" {
   type        = bool
   default     = true
 }
+
+variable "permissions_boundary_arn" {
+  description = "ARN of the IAM permissions boundary to attach to the role. null attaches none."
+  type        = string
+  default     = null
+}
