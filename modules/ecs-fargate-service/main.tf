@@ -168,8 +168,12 @@ resource "aws_service_discovery_service" "this" {
     }
   }
 
-  # ECS reports task health; Cloud Map drops unhealthy/stopped task IPs.
-  health_check_custom_config {}
-
   tags = var.tags
+
+  # ECS registers/deregisters task IPs itself. AWS does not return
+  # health_check_custom_config, and any diff on it forces replacement, which
+  # fails while instances are registered.
+  lifecycle {
+    ignore_changes = [health_check_custom_config]
+  }
 }
