@@ -69,3 +69,20 @@ variable "additional_subnet_tiers" {
     error_message = "Additional subnet tier names cannot replace built-in tiers."
   }
 }
+
+variable "dedicated_subnet_tiers" {
+  description = <<-EOT
+    Use separate subnet tiers: app -> private subnets, db -> database subnets
+    (own route tables), storage -> intra subnets (no internet route), each named
+    <vpc>-<tier>-<az letter>. false keeps all private tiers in one "private"
+    group (legacy layout, used by the shared VPC).
+  EOT
+  type        = bool
+  default     = false
+}
+
+variable "enable_s3_gateway_endpoint" {
+  description = "Create an S3 gateway endpoint (free) on the private, database and intra route tables."
+  type        = bool
+  default     = false
+}
