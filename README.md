@@ -23,6 +23,7 @@ Available modules:
 - `api-gateway`: HTTP API, one configurable integration, route, and stage
 - `rds`: RDS DB instance (any engine, PostgreSQL by default) with its subnet group and optional parameter group; encrypted, private, RDS-managed master password, deletion protection, final snapshot
 - `rds-proxy`: RDS Proxy (secrets auth, TLS) with its default target group and one DB instance target; role and security groups are passed in
+- `ssm-bastion`: SSM-only EC2 port-forwarding host (no SSH, no inbound) with its security group; the instance profile is passed in; opens egress/ingress to the target security groups you pass
 - `github-oidc-ecr-role`: GitHub Actions OIDC role for publishing to a caller-selected ECR repository
 - `github-oidc-role`: generic GitHub Actions OIDC role (caller-supplied provider, subjects, policies and permissions boundary)
 - `github-repository`: GitHub repository with settings, optional Actions access level and branch protection (uses the `integrations/github` provider; `name` is used as-is, without prefixes)
