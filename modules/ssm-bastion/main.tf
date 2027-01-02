@@ -1,6 +1,7 @@
 # SSM-only bastion: a small EC2 instance used as a port-forwarding hop
 # (AWS-StartPortForwardingSessionToRemoteHost) to private endpoints such as RDS.
 # No SSH key and no inbound rules; the SSM agent connects out over HTTPS.
+# IAM is passed in: an instance profile whose role has AmazonSSMManagedInstanceCore.
 # Place it in a public subnet (public IP, internet gateway) when the VPC has no
 # NAT and no SSM interface endpoints.
 #
@@ -14,35 +15,6 @@ locals {
 
 data "aws_ssm_parameter" "ami" {
   name = var.ami_ssm_parameter
-}
-
-data "aws_iam_policy_document" "assume" {
-  statement {
-    actions = ["sts:AssumeRole"]
-    principals {
-      type        = "Service"
-      identifiers = ["ec2.amazonaws.com"]
-    }
-  }
-}
-
-resource "aws_iam_role" "this" {
-  name                 = local.name
-  description          = "SSM Session Manager for ${local.name}"
-  assume_role_policy   = data.aws_iam_policy_document.assume.json
-  permissions_boundary = var.permissions_boundary_arn
-  tags                 = var.tags
-}
-
-resource "aws_iam_role_policy_attachment" "ssm" {
-  role       = aws_iam_role.this.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
-}
-
-resource "aws_iam_instance_profile" "this" {
-  name = local.name
-  role = aws_iam_role.this.name
-  tags = var.tags
 }
 
 resource "aws_security_group" "this" {
@@ -88,7 +60,7 @@ resource "aws_instance" "this" {
   instance_type               = var.instance_type
   subnet_id                   = var.subnet_id
   vpc_security_group_ids      = [aws_security_group.this.id]
-  iam_instance_profile        = aws_iam_instance_profile.this.name
+  iam_instance_profile        = var.instance_profile_name
   associate_public_ip_address = var.associate_public_ip_address
 
   metadata_options {

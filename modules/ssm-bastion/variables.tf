@@ -36,6 +36,11 @@ variable "associate_public_ip_address" {
   default     = true
 }
 
+variable "instance_profile_name" {
+  description = "Instance profile for the bastion. Its role needs AmazonSSMManagedInstanceCore (or equivalent) for Session Manager."
+  type        = string
+}
+
 variable "targets" {
   description = "Private endpoints the bastion forwards to, keyed by a label: the target's security group and port. Egress (bastion) and ingress (target) rules are created for each."
   type = map(object({
@@ -61,12 +66,6 @@ variable "root_volume_size" {
   description = "Root volume size in GiB."
   type        = number
   default     = 8
-}
-
-variable "permissions_boundary_arn" {
-  description = "Permissions boundary for the instance role (null for none)."
-  type        = string
-  default     = null
 }
 
 variable "tags" {
